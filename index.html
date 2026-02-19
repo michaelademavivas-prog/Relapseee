@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relapse Roulette</title>
+    <style>
+        body {
+            background-color: #050505 ;
+            color: #888 ;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            border: 1px solid #222;
+            padding: 30px;
+            background: #0a0a0a;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.05);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .active-session {
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.2);
+            border-color: #500;
+        }
+
+        h1 {
+            font-size: 1rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #444;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+            20%, 22%, 24%, 55% { opacity: 0.2; }
+        }
+
+        input[type="text"] {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333;
+            color: #d1d1d1;
+            padding: 10px;
+            width: 80%;
+            margin: 20px 0;
+            outline: none;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+        }
+
+        #status-text {
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            color: #661010;
+            min-height: 20px;
+            text-transform: uppercase;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid #444;
+            color: #666;
+            padding: 10px 25px;
+            cursor: pointer;
+            transition: all 0.5s;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+        }
+
+        button:hover {
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .song-info {
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 2s forwards;
+        }
+
+        #lyrics-display {
+            margin: 15px 0;
+            font-size: 0.9rem;
+            color: #ccc;
+            height: 140px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            transition: opacity 0.8s ease;
+            line-height: 1.6;
+            white-space: pre-line;
+            padding: 10px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        audio {
+            margin-top: 10px;
+            filter: invert(100%) grayscale(1);
+            height: 30px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="game-box">
+        <h1>ACCESS_RELAPSE.exe</h1>
+        <p id="status-text">ENTER YOUR EX NAME TO UNLOCK</p>
+        
+        <div id="input-section">
+            <input type="text" id="ex-name" placeholder="Type *that* name..." autocomplete="off">
+            <br>
+            <button id="init-btn" onclick="unlockRelapse()">INITIALIZE PAIN</button>
+        </div>
+
+        <div class="song-info" id="song-info">
+            <p id="dynamic-message"></p>
+            <p id="song-title" style="color: #fff; font-weight: bold;"></p>
+            
+            <div id="lyrics-display">Scanning memory archives...</div>
+
+            <audio id="audio-player" controls>
+                <source id="audio-source" src="" type="audio/mpeg">
+            </audio>
+            <br><br>
+            <button onclick="location.reload()" style="font-size: 0.6rem; border: none; color: #444;">[ REBOOT SYSTEM ]</button>
+        </div>
+    </div>
+
+    <script>
+        const playlist = [
+            { title: "Glimpse of Us - Joji", url: "joji.mp3", startTime: 51, lyrics: 
+                    ["Why then, if she's so perfect, do I still wish that it was you?",
+                     "Perfect don't mean that it's working, so what can I do? (Ooh)",
+                     ".........",
+                     
+                    "When you're out of sight in my mind", 
+                    "Cause sometimes I look in her eyes", 
+                    " and that's where I find a glimpse of us",
+                    "And I try to fall for her touch, but I'm thinking of the way it was",
+                    "Said, 'I'm fine' and said, 'I moved on'",
+                    "I'm only here passing time in her arms", 
+                    "Hoping I'll find",
+                    " a Glimpse of Us"] },
+            { title: "The Man Who Can't Be Moved - The Script", url: "tmwcbm.mp3", startTime: 64, lyrics: ["I'm the man who can't be moved\nCause if one day you wake up\nand find that you're missing me", 
+            "And your heart starts to wonder\nwhere on this earth I could be",
+            "Thinking maybe you'll come back here\nto the place that we'd meet", 
+            "And you'll see me waiting for you on the corner of the street", 
+            "cause if one day you wake up\nand find that you're missing me", 
+            "and your heart starts to wonder where on this Earth I could be"] },
+            { title: "Bulong - December Avenue", url: "bulong.mp3", startTime: 104, lyrics: ["Ako'y alipin ng pag-ibig mo\nHandang ibigin ang 'sang tulad mo", "Ikaw ang ilaw sa dilim\nat ang liwanag ng mga bituin"] },
+            { title: "Co-pilot - JOLO, Rjay Ty", url: "Co-pilot.mp3", startTime: 45, lyrics: ["Hayaan mo na ilipad ka ng aking musika", "Do you wanna fly?\nYou could be my co-pilot"] },
+            { title: "Homewrecker - Sombr", url: "home.mp3", startTime: 45, lyrics: ["Hayaan mo na ilipad ka ng aking musika", "Do you wanna fly?\nYou could be my co-pilot"] },
+            { title: "Sa Ngalan ng Pag-ibig - December Avenue", url: "lovename.mp3", startTime: 85, lyrics: ["Hanggang sa dulo ng ating walang hanggan", "Ako'y maghihintay sa ngalan ng pag-ibig"] },
+            { title: "Back To Friends - Sombr", url: "btf.mp3", startTime: 40, lyrics: ["How can we go back to being friends\nWhen we just shared a bed?", "How can you look at me and pretend\nI'm someone you've never met?"] },
+            { title: "About You - The 1975", url: "About You.mp3", startTime: 78, lyrics: ["Do you think I have forgotten?", "Something that made my heart surrender"] },
+            { title: "13 - LANY", url: "13.mp3", startTime: 62, lyrics: ["Where did we go wrong?\nI know we started out alright", "How could you change your mind?\nWho got inside your mind?"] }
+        ];
+
+        let lyricInterval;
+
+        function startLyrics(lyricsArray) {
+            const display = document.getElementById('lyrics-display');
+            const container = document.getElementById('game-box');
+            let index = 0;
+            clearInterval(lyricInterval);
+
+            function showNextVerse() {
+                display.style.opacity = 0;
+                container.style.boxShadow = "0 0 60px rgba(255, 0, 0, 0.4)";
+                setTimeout(() => {
+                    display.innerText = lyricsArray[index];
+                    display.style.opacity = 1;
+                    container.style.boxShadow = "0 0 40px rgba(255, 0, 0, 0.1)";
+                    index = (index + 1) % lyricsArray.length;
+                }, 800);
+            }
+            showNextVerse();
+            lyricInterval = setInterval(showNextVerse, 5500);
+        }
+
+        function unlockRelapse() {
+            const nameInput = document.getElementById('ex-name').value;
+            const status = document.getElementById('status-text');
+            const container = document.getElementById('game-box');
+            
+            if (!nameInput) {
+                status.innerText = "ERROR: NAME REQUIRED";
+                return;
+            }
+
+            document.getElementById('input-section').style.display = "none";
+            status.innerText = "BYPASSING ENCRYPTION...";
+            
+            const randomSong = playlist[Math.floor(Math.random() * playlist.length)];
+            const player = document.getElementById('audio-player');
+            const source = document.getElementById('audio-source');
+
+            source.src = randomSong.url;
+            player.load();
+
+            // Unified handler for jumping to the specific time
+            const handlePlay = () => {
+                player.currentTime = randomSong.startTime;
+                
+                const playPromise = player.play();
+
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        // Success!
+                        container.classList.add('active-session');
+                        status.style.display = "none";
+                        document.getElementById('song-info').style.display = "block";
+                        document.getElementById('dynamic-message').innerText = `Archive found for: "${nameInput}"`;
+                        document.getElementById('song-title').innerText = `${randomSong.title}`;
+                        if(randomSong.lyrics) startLyrics(randomSong.lyrics);
+                    }).catch(error => {
+                        // Failure (usually browser block)
+                        status.innerText = "CLICK ANYWHERE TO FINALIZE BYPASS";
+                        window.addEventListener('click', () => {
+                            handlePlay();
+                        }, { once: true });
+                    });
+                }
+            };
+
+            player.oncanplay = () => {
+                handlePlay();
+                player.oncanplay = null; // Clean up
+            };
+        }
+    </script>
+</body>
+</html>
